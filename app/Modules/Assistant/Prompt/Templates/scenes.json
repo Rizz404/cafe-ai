@@ -6,6 +6,7 @@
         "seating_area": "Selected seating area: {value}",
         "facility": "Selected facility: {value}",
         "reservation_draft": "Reservation draft on screen: {value}",
+        "catalog": "Menu items (use these names and slugs): {value}",
         "guidance": "Scene guidance: {value}",
         "none": "none"
     },

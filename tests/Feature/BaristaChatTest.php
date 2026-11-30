@@ -330,6 +330,18 @@ class BaristaChatTest extends TestCase
         $this->assertStringNotContainsString('+6281234', $prompt);
     }
 
+    public function test_the_barista_knows_the_real_menu_names_without_a_tool_call(): void
+    {
+        $this->cafe->menuItems()->create(['name' => 'Hidden Item', 'slug' => 'hidden-item', 'category' => 'coffee', 'price' => 32000, 'allergens' => ['milk'], 'tags' => ['vegetarian'], 'is_active' => false]);
+        $this->fakeReply();
+
+        $this->postJson('/demo/barista/message', ['guest_token' => $this->startConversation(), 'message' => 'What do you offer?'])->assertOk();
+
+        $prompt = $this->systemPromptOfLastRequest();
+        $this->assertStringContainsString('Menu items (use these names and slugs): Cafe Latte (cafe-latte)', $prompt);
+        $this->assertStringNotContainsString('Hidden Item', $prompt);
+    }
+
     public function test_unknown_items_and_invalid_scenes_are_not_trusted(): void
     {
         $this->fakeReply();
