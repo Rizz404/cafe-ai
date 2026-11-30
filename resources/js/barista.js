@@ -8,6 +8,7 @@
 import { getJson, postJson } from './shared/api.js';
 import { renderChatText } from './shared/chat-text.js';
 import { escapeHtml } from './shared/dom.js';
+import { aiState } from './shared/ai-state.js';
 import { createSpeaker } from './shared/speech.js';
 
 function initBarista() {
@@ -712,6 +713,7 @@ function initBarista() {
         window.cafeSound?.play('sent');
         scrollToBottom();
         setBusy(true);
+        aiState.set('chat', 'thinking', true);
 
         try {
             const data = await api(config.messageUrl, { guest_token: guestToken, message: text, ...uiContext() });
@@ -726,6 +728,7 @@ function initBarista() {
         } catch (err) {
             messagesEl.appendChild(errorCard(text, err));
         } finally {
+            aiState.set('chat', 'thinking', false);
             setBusy(false);
             scrollToBottom();
         }
