@@ -713,7 +713,7 @@ function initBarista() {
         window.cafeSound?.play('sent');
         scrollToBottom();
         setBusy(true);
-        aiState.set('chat', 'thinking', true);
+        const endThinking = aiState.track('thinking');
 
         try {
             const data = await api(config.messageUrl, { guest_token: guestToken, message: text, ...uiContext() });
@@ -728,7 +728,7 @@ function initBarista() {
         } catch (err) {
             messagesEl.appendChild(errorCard(text, err));
         } finally {
-            aiState.set('chat', 'thinking', false);
+            endThinking();
             setBusy(false);
             scrollToBottom();
         }
