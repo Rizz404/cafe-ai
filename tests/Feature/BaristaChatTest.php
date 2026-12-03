@@ -140,6 +140,25 @@ class BaristaChatTest extends TestCase
             ->assertJsonPath('messages.0.content', 'We saved you a table.');
     }
 
+    public function test_a_knowledge_miss_in_the_guessed_category_is_retried_in_every_category(): void
+    {
+        $this->cafe->knowledgeItems()->create(['category' => 'faq', 'title' => 'Are pets allowed?', 'body' => 'Pets are not allowed, except service animals.', 'is_active' => true]);
+
+        Http::fake(['llm.test/*' => Http::sequence()
+            ->push($this->completion(null, [$this->toolCall('search_knowledge', ['query' => 'pets', 'category' => 'policies'])]))
+            ->push($this->completion('Pets are not allowed.')),
+        ]);
+
+        $token = $this->startConversation();
+        $this->postJson('/demo/barista/message', ['guest_token' => $token, 'message' => 'Can I bring my dog?'])->assertOk();
+
+        Http::assertSent(function (Request $request) {
+            $tool = collect($request['messages'])->firstWhere('role', 'tool');
+
+            return $tool !== null && str_contains($tool['content'], 'service animals') && ! str_contains($tool['content'], 'No matching');
+        });
+    }
+
     public function test_cafe_facts_come_from_the_knowledge_tool_and_never_from_the_model(): void
     {
         $this->cafe->knowledgeItems()->create(['category' => 'facilities', 'title' => 'Wi-Fi', 'body' => 'Free Wi-Fi, the password is on your receipt.', 'is_active' => true]);
