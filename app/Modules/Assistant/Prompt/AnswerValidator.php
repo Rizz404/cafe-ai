@@ -11,7 +11,7 @@ class AnswerValidator
     private const UNBACKED_DATA_PATTERN = '/(?:rp\.?|idr|usd|jpy|¥|\$)\s?\d|\d[\d.,]*\s?(?:rb|ribu|juta|jt|k)\b|\[[^\]]+\]/iu';
 
     /** "I've put the menu cards on screen" written without any tool call: nothing is on screen. */
-    private const SHOWN_CARDS_PATTERN = '/(?:menu|card|kartu)s?\b.{0,40}\b(?:on (?:the |your )?screen|di layar)|(?:メニュー|カード).{0,12}(?:画面|表示しました)/iu';
+    private const SHOWN_CARDS_PATTERN = '/(?:menu|card|kartu)s?\b.{0,40}\b(?:on (?:the |your )?screen|di layar)|(?:メニュー|カード).{0,15}(?:画面|表示)/iu';
 
     public function __construct(private readonly PromptLibrary $library) {}
 

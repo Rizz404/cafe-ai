@@ -314,7 +314,7 @@ class BaristaChatTest extends TestCase
     public function test_menu_cards_claimed_without_a_tool_call_are_challenged_once(): void
     {
         Http::fake(['llm.test/*' => Http::sequence()
-            ->push($this->completion('メニューカードを画面に表示しました。'))
+            ->push($this->completion('メニューカードにすべての品名を表示しています。'))
             ->push($this->completion(null, [$this->toolCall('search_menu', [])]))
             ->push($this->completion('カフェラテなどがございます。'))]);
         $token = $this->startConversation('ja');
