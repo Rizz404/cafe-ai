@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Modules\Reservation\Enums\Occasion;
 use App\Modules\Reservation\Enums\ReservationStatus;
 use App\Modules\Reservation\Support\TableAvailability;
-use App\Modules\Reservation\Enums\Occasion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
