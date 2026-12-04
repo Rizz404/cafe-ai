@@ -357,7 +357,7 @@ class BaristaChatTest extends TestCase
         $this->postJson('/demo/barista/message', ['guest_token' => $this->startConversation(), 'message' => 'What do you offer?'])->assertOk();
 
         $prompt = $this->systemPromptOfLastRequest();
-        $this->assertStringContainsString('Menu items (use these names and slugs): Cafe Latte (cafe-latte)', $prompt);
+        $this->assertStringContainsString('Menu items (use these names and slugs; when the guest asks what is on the menu, name them from this list in the reply, in any language): Cafe Latte (cafe-latte)', $prompt);
         $this->assertStringNotContainsString('Hidden Item', $prompt);
     }
 
