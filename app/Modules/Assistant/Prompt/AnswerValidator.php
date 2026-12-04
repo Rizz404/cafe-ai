@@ -10,6 +10,9 @@ class AnswerValidator
 {
     private const UNBACKED_DATA_PATTERN = '/(?:rp\.?|idr|usd|jpy|¥|\$)\s?\d|\d[\d.,]*\s?(?:rb|ribu|juta|jt|k)\b|\[[^\]]+\]/iu';
 
+    /** "I've put the menu cards on screen" written without any tool call: nothing is on screen. */
+    private const SHOWN_CARDS_PATTERN = '/(?:menu|card|kartu)s?\b.{0,40}\b(?:on (?:the |your )?screen|di layar)|(?:メニュー|カード).{0,12}(?:画面|表示しました)/iu';
+
     public function __construct(private readonly PromptLibrary $library) {}
 
     /**
@@ -17,7 +20,7 @@ class AnswerValidator
      */
     public function claimsToolData(string $text): bool
     {
-        return preg_match(self::UNBACKED_DATA_PATTERN, $text) === 1;
+        return preg_match(self::UNBACKED_DATA_PATTERN, $text) === 1 || preg_match(self::SHOWN_CARDS_PATTERN, $text) === 1;
     }
 
     /**

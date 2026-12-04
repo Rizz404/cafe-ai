@@ -311,6 +311,21 @@ class BaristaChatTest extends TestCase
             ->assertJsonPath('message.content', app(ContentGuard::class)->refusal('en'));
     }
 
+    public function test_menu_cards_claimed_without_a_tool_call_are_challenged_once(): void
+    {
+        Http::fake(['llm.test/*' => Http::sequence()
+            ->push($this->completion('メニューカードを画面に表示しました。'))
+            ->push($this->completion(null, [$this->toolCall('search_menu', [])]))
+            ->push($this->completion('カフェラテなどがございます。'))]);
+        $token = $this->startConversation('ja');
+
+        $this->postJson('/demo/barista/message', ['guest_token' => $token, 'message' => '何がありますか？'])
+            ->assertOk()
+            ->assertJsonPath('message.content', 'カフェラテなどがございます。');
+
+        Http::assertSentCount(3);
+    }
+
     public function test_a_price_quoted_without_a_tool_call_is_challenged_once(): void
     {
         Http::fake(['llm.test/*' => Http::sequence()
