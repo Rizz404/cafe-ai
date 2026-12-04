@@ -102,6 +102,13 @@ class AdminAccessTest extends TestCase
 
         $this->assertSame(Reservation::STATUS_CANCELLED, $reservation->fresh()->status);
         $this->assertSame(0, TableInventory::firstOrFail()->reserved_tables);
+
+        $this->actingAs($this->staff)
+            ->patch(route('admin.reservations.status', $reservation), ['status' => 'confirmed'])
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame(Reservation::STATUS_CANCELLED, $reservation->fresh()->status);
+        $this->assertSame(0, TableInventory::firstOrFail()->reserved_tables);
     }
 
     public function test_staff_cannot_open_or_answer_another_cafes_handover(): void
