@@ -311,6 +311,21 @@ class BaristaChatTest extends TestCase
             ->assertJsonPath('message.content', app(ContentGuard::class)->refusal('en'));
     }
 
+    public function test_menu_cards_claimed_without_a_tool_call_are_challenged_once(): void
+    {
+        Http::fake(['llm.test/*' => Http::sequence()
+            ->push($this->completion('メニューカードにすべての品名を表示しています。'))
+            ->push($this->completion(null, [$this->toolCall('search_menu', [])]))
+            ->push($this->completion('カフェラテなどがございます。'))]);
+        $token = $this->startConversation('ja');
+
+        $this->postJson('/demo/barista/message', ['guest_token' => $token, 'message' => '何がありますか？'])
+            ->assertOk()
+            ->assertJsonPath('message.content', 'カフェラテなどがございます。');
+
+        Http::assertSentCount(3);
+    }
+
     public function test_a_price_quoted_without_a_tool_call_is_challenged_once(): void
     {
         Http::fake(['llm.test/*' => Http::sequence()
@@ -357,7 +372,7 @@ class BaristaChatTest extends TestCase
         $this->postJson('/demo/barista/message', ['guest_token' => $this->startConversation(), 'message' => 'What do you offer?'])->assertOk();
 
         $prompt = $this->systemPromptOfLastRequest();
-        $this->assertStringContainsString('Menu items (use these names and slugs): Cafe Latte (cafe-latte)', $prompt);
+        $this->assertStringContainsString('Menu items (use these names and slugs; when the guest asks what is on the menu, name them from this list in the reply, in any language, even when the menu cards are on screen): Cafe Latte (cafe-latte)', $prompt);
         $this->assertStringNotContainsString('Hidden Item', $prompt);
     }
 
