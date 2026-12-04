@@ -42,7 +42,14 @@ final class SearchKnowledgeTool implements Tool
 
     public function execute(ToolContext $context, array $arguments): ToolResult
     {
-        $items = $this->search->handle($context->cafe, (string) ($arguments['query'] ?? ''), $arguments['category'] ?? null);
+        $query = (string) ($arguments['query'] ?? '');
+        $items = $this->search->handle($context->cafe, $query, $arguments['category'] ?? null);
+
+        // The model often guesses the category (a pet question filed under "policies" while the
+        // entry is a FAQ); a miss inside one category is retried across all of them.
+        if ($items->isEmpty() && filled($arguments['category'] ?? null)) {
+            $items = $this->search->handle($context->cafe, $query);
+        }
 
         if ($items->isEmpty()) {
             return new ToolResult('No matching knowledge base entry was found. Do not guess the answer — tell the guest you will check with the team, or call request_human_handover.');
