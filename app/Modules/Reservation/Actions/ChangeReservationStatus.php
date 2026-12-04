@@ -4,6 +4,7 @@ namespace App\Modules\Reservation\Actions;
 
 use App\Models\Reservation;
 use App\Models\TableInventory;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Confirms or cancels a reservation request. Cancelling gives the held table
@@ -13,6 +14,11 @@ class ChangeReservationStatus
 {
     public function handle(Reservation $reservation, string $status): Reservation
     {
+        // Its slot was given back on cancel; reopening would hold nothing and let the slot be sold twice.
+        if ($reservation->status === Reservation::STATUS_CANCELLED && $status !== Reservation::STATUS_CANCELLED) {
+            throw ValidationException::withMessages(['status' => 'A cancelled reservation cannot be reopened. Create a new request to check capacity again.']);
+        }
+
         if ($status === Reservation::STATUS_CANCELLED && $reservation->status !== Reservation::STATUS_CANCELLED) {
             $this->releaseTable($reservation);
         }
