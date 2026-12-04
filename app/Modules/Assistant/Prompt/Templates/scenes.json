@@ -6,7 +6,7 @@
         "seating_area": "Selected seating area: {value}",
         "facility": "Selected facility: {value}",
         "reservation_draft": "Reservation draft on screen: {value}",
-        "catalog": "Menu items (use these names and slugs; when the guest asks what is on the menu, name them from this list in the reply, in any language): {value}",
+        "catalog": "Menu items (use these names and slugs; when the guest asks what is on the menu, name them from this list in the reply, in any language, even when the menu cards are on screen): {value}",
         "guidance": "Scene guidance: {value}",
         "none": "none"
     },
